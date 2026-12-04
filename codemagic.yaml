@@ -5,11 +5,11 @@ workflows:
     environment:
       xcode: latest
     scripts:
-      - name: Unzip v1.2 source
+      - name: Unzip v1.3 source
         script: |
           set -e
-          ls -lh cf-optimizer-ios-v1.2.zip
-          unzip -o cf-optimizer-ios-v1.2.zip
+          ls -lh cf-optimizer-ios-v1.3.zip
+          unzip -o cf-optimizer-ios-v1.3.zip
           ls CFOptimizer.xcodeproj
       - name: Build .app (unsigned)
         script: |
