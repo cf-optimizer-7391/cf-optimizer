@@ -18,10 +18,14 @@ jobs:
           ls -lh
           unzip -o cf-optimizer-ios-v1.4.zip
           ls CFOptimizer.xcodeproj
+      - name: Show HotIP grouping code (diagnostic)
+        run: |
+          grep -n "grouped" CFOptimizer/Models/HotIP.swift || true
+          sed -n '85,160p' CFOptimizer/Models/HotIP.swift
       - name: Build .app (unsigned)
         run: |
           set -e
-          xcodebuild -project CFOptimizer.xcodeproj -scheme CFOptimizer -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" build
+          xcodebuild -project CFOptimizer.xcodeproj -scheme CFOptimizer -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= DEVELOPMENT_TEAM=
           ls -R build/Build/Products/Release-iphoneos/
       - name: Pack unsigned IPA
         run: |
