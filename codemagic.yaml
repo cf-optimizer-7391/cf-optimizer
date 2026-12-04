@@ -1,0 +1,24 @@
+workflows:
+  ios-unsigned:
+    name: iOS unsigned IPA
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Unzip project
+        script: |
+          unzip -o cf-optimizer-ios-v1.1.zip
+          ls cf-optimizer-ios
+      - name: Build unsigned app
+        script: |
+          xcodebuild -project cf-optimizer-ios/CFOptimizer.xcodeproj -target CFOptimizer -configuration Release -sdk iphoneos -destination generic/platform=iOS -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+      - name: Package unsigned IPA
+        script: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/CFOptimizer.app Payload/
+          zip -r CFOptimizer-unsigned.ipa Payload
+          ls -lh CFOptimizer-unsigned.ipa
+    artifacts:
+      - CFOptimizer-unsigned.ipa
