@@ -1,24 +1,31 @@
 workflows:
-  ios-unsigned:
+  ios-unsigned-ipa:
     name: iOS unsigned IPA
-    max_build_duration: 60
     instance_type: mac_mini_m2
     environment:
       xcode: latest
-      cocoapods: default
     scripts:
-      - name: Unzip project
+      - name: Unzip v1.2 source
         script: |
-          unzip -o cf-optimizer-ios-v1.1.zip
-          ls cf-optimizer-ios
-      - name: Build unsigned app
+          set -e
+          ls -lh cf-optimizer-ios-v1.2.zip
+          unzip -o cf-optimizer-ios-v1.2.zip
+          ls CFOptimizer.xcodeproj
+      - name: Build .app (unsigned)
         script: |
-          xcodebuild -project cf-optimizer-ios/CFOptimizer.xcodeproj -target CFOptimizer -configuration Release -sdk iphoneos -destination generic/platform=iOS -derivedDataPath build CODE_SIGNING_ALLOWED=NO
-      - name: Package unsigned IPA
+          set -e
+          xcodebuild -project CFOptimizer.xcodeproj -target CFOptimizer -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" build
+          ls -R build/Build/Products/Release-iphoneos/
+      - name: Pack unsigned IPA
         script: |
-          mkdir -p Payload
-          cp -r build/Build/Products/Release-iphoneos/CFOptimizer.app Payload/
-          zip -r CFOptimizer-unsigned.ipa Payload
-          ls -lh CFOptimizer-unsigned.ipa
+          set -e
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          echo "APP=$APP"
+          test -n "$APP"
+          rm -rf Payload youxuan-unsigned.ipa
+          mkdir Payload
+          cp -r "$APP" Payload/
+          zip -r youxuan-unsigned.ipa Payload
+          ls -lh youxuan-unsigned.ipa
     artifacts:
-      - CFOptimizer-unsigned.ipa
+      - youxuan-unsigned.ipa
