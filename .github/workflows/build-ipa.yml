@@ -1,0 +1,43 @@
+name: Build IPA for TrollStore (unsigned)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Unzip project
+        run: |
+          set -e
+          ls -lh
+          unzip -o cf-optimizer-ios-v1.1.zip
+          ls -R cf-optimizer-ios | head -100
+      - name: Build .app (unsigned)
+        run: |
+          set -e
+          xcodebuild -project cf-optimizer-ios/CFOptimizer.xcodeproj -target CFOptimizer -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" build
+          ls -R build/Build/Products/Release-iphoneos/
+      - name: Pack unsigned IPA
+        run: |
+          set -e
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          echo "APP=$APP"
+          test -n "$APP"
+          rm -rf Payload CFOptimizer-unsigned.ipa
+          mkdir Payload
+          cp -r "$APP" Payload/
+          zip -r CFOptimizer-unsigned.ipa Payload
+          ls -lh CFOptimizer-unsigned.ipa
+          unzip -l CFOptimizer-unsigned.ipa | head -20
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: CFOptimizer-unsigned-ipa
+          path: CFOptimizer-unsigned.ipa
+          if-no-files-found: error
