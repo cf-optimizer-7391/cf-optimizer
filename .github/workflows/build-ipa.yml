@@ -5,7 +5,7 @@ on:
     branches: [main]
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-13
     steps:
       - uses: actions/checkout@v4
       - name: Select Xcode
@@ -16,12 +16,12 @@ jobs:
         run: |
           set -e
           ls -lh
-          unzip -o cf-optimizer-ios-v1.1.zip
-          ls -R cf-optimizer-ios | head -100
+          unzip -o cf-optimizer-ios-v1.2.zip
+          ls CFOptimizer.xcodeproj
       - name: Build .app (unsigned)
         run: |
           set -e
-          xcodebuild -project cf-optimizer-ios/CFOptimizer.xcodeproj -target CFOptimizer -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" build
+          xcodebuild -project CFOptimizer.xcodeproj -target CFOptimizer -configuration Release -sdk iphoneos -destination generic/platform=iOS -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" build
           ls -R build/Build/Products/Release-iphoneos/
       - name: Pack unsigned IPA
         run: |
@@ -34,10 +34,10 @@ jobs:
           cp -r "$APP" Payload/
           zip -r CFOptimizer-unsigned.ipa Payload
           ls -lh CFOptimizer-unsigned.ipa
-          unzip -l CFOptimizer-unsigned.ipa | head -20
-      - name: Upload IPA
+      - name: Upload unsigned IPA artifact
         uses: actions/upload-artifact@v4
         with:
           name: CFOptimizer-unsigned-ipa
           path: CFOptimizer-unsigned.ipa
           if-no-files-found: error
+          retention-days: 30
