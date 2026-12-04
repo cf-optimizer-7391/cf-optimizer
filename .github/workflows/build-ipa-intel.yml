@@ -18,7 +18,7 @@ jobs:
           ls -lh
           unzip -o cf-optimizer-ios-v1.4.zip
           ls CFOptimizer.xcodeproj
-      - name: Patch HotIP tuple grouping key (fix exit 65)
+      - name: Patch HotIP and SpeedTester (fix exit 65)
         run: |
           python3 - <<'PY'
           import pathlib
@@ -36,11 +36,28 @@ jobs:
               s += "\nprivate struct HotIPGroupKey: Hashable {\n    let carrier: String\n    let colo: String\n}\n"
           p.write_text(s)
           print("patched HotIP grouping key")
+          p2 = pathlib.Path("CFOptimizer/Services/SpeedTester.swift")
+          s2 = p2.read_text()
+          lines = s2.split("\n")
+          idx = next((i for i, l in enumerate(lines) if l.strip() == "if let dl {"), None)
+          assert idx is not None, "if let dl not found"
+          indent = lines[idx][:len(lines[idx]) - len(lines[idx].lstrip())]
+          close = next((i for i in range(idx + 1, len(lines)) if lines[i] == indent + "}"), None)
+          assert close is not None and close - idx <= 12, "closing brace not found"
+          body = lines[idx + 1:close]
+          assert any("nr = nr.with(downloadMBps: dl.ewma" in l for l in body), "unexpected block body"
+          assert any(l.strip() == "if dl.ewma == nil {" for l in body), "inner if not found"
+          del lines[close]
+          del lines[idx]
+          for i in range(idx, close - 1):
+              if lines[i].startswith("    "):
+                  lines[i] = lines[i][4:]
+          p2.write_text("\n".join(lines))
+          print("patched SpeedTester if let dl")
           PY
-      - name: Show SpeedTester context (diagnostic)
+      - name: Show HistoryStore context (diagnostic)
         run: |
-          grep -n "if let" CFOptimizer/Services/SpeedTester.swift || true
-          sed -n '225,285p' CFOptimizer/Services/SpeedTester.swift
+          sed -n '110,200p' CFOptimizer/Services/HistoryStore.swift
       - name: Build .app (unsigned)
         run: |
           set -e
