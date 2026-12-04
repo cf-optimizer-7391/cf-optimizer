@@ -18,10 +18,25 @@ jobs:
           ls -lh
           unzip -o cf-optimizer-ios-v1.4.zip
           ls CFOptimizer.xcodeproj
-      - name: Show HotIP grouping code (diagnostic)
+      - name: Patch HotIP tuple grouping key (fix exit 65)
         run: |
-          grep -n "grouped" CFOptimizer/Models/HotIP.swift || true
-          sed -n '85,160p' CFOptimizer/Models/HotIP.swift
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path("CFOptimizer/Models/HotIP.swift")
+          s = p.read_text()
+          old_group = '($0.carrier, $0.colo ?? "—")'
+          new_group = 'HotIPGroupKey(carrier: $0.carrier, colo: $0.colo ?? "—")'
+          assert s.count(old_group) == 1, "grouping tuple not found exactly once"
+          s = s.replace(old_group, new_group)
+          old_use = "carrierLabel: key.0, colo: key.1"
+          new_use = "carrierLabel: key.carrier, colo: key.colo"
+          assert s.count(old_use) == 1, "key.0/key.1 use not found exactly once"
+          s = s.replace(old_use, new_use)
+          if "struct HotIPGroupKey" not in s:
+              s += "\nprivate struct HotIPGroupKey: Hashable {\n    let carrier: String\n    let colo: String\n}\n"
+          p.write_text(s)
+          print("patched HotIP grouping key")
+          PY
       - name: Build .app (unsigned)
         run: |
           set -e
