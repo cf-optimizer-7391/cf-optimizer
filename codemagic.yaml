@@ -5,16 +5,16 @@ workflows:
     environment:
       xcode: latest
     scripts:
-      - name: Unzip v1.3 source
+      - name: Unzip v1.4 source
         script: |
           set -e
-          ls -lh cf-optimizer-ios-v1.3.zip
-          unzip -o cf-optimizer-ios-v1.3.zip
+          ls -lh cf-optimizer-ios-v1.4.zip
+          unzip -o cf-optimizer-ios-v1.4.zip
           ls CFOptimizer.xcodeproj
       - name: Build .app (unsigned)
         script: |
           set -e
-          xcodebuild -project CFOptimizer.xcodeproj -target CFOptimizer -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" build
+          xcodebuild -project CFOptimizer.xcodeproj -scheme CFOptimizer -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" build
           ls -R build/Build/Products/Release-iphoneos/
       - name: Pack unsigned IPA
         script: |
