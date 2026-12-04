@@ -37,6 +37,10 @@ jobs:
           p.write_text(s)
           print("patched HotIP grouping key")
           PY
+      - name: Show SpeedTester context (diagnostic)
+        run: |
+          grep -n "if let" CFOptimizer/Services/SpeedTester.swift || true
+          sed -n '225,285p' CFOptimizer/Services/SpeedTester.swift
       - name: Build .app (unsigned)
         run: |
           set -e
