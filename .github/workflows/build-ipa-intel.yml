@@ -18,7 +18,7 @@ jobs:
           ls -lh
           unzip -o cf-optimizer-ios-v1.4.zip
           ls CFOptimizer.xcodeproj
-      - name: Patch HotIP and SpeedTester (fix exit 65)
+      - name: Patch HotIP, SpeedTester and HistoryStore (fix exit 65)
         run: |
           python3 - <<'PY'
           import pathlib
@@ -54,10 +54,50 @@ jobs:
                   lines[i] = lines[i][4:]
           p2.write_text("\n".join(lines))
           print("patched SpeedTester if let dl")
+          p3 = pathlib.Path("CFOptimizer/Services/HistoryStore.swift")
+          s3 = p3.read_text()
+          assert s3.count("lines.append([") == 1, "lines.append([ not found exactly once"
+          h_lines = s3.split("\n")
+          a = next((i for i, l in enumerate(h_lines) if l.strip() == "lines.append(["), None)
+          b = next((i for i in range(a + 1, len(h_lines)) if h_lines[i].strip() == "].joined(separator: \",\"))"), None)
+          assert b is not None, "closing ].joined not found"
+          inner = "\n".join(h_lines[a + 1:b])
+          for probe in ["r.latencyMs.map", "r.downloadMBps.map", "st?.latencyTrend"]:
+              assert probe in inner, "unexpected csvDetailed body: missing " + probe
+          ind = h_lines[a][:len(h_lines[a]) - len(h_lines[a].lstrip())]
+          elems = [
+              "r.ip",
+              '"\\(r.port)"',
+              'r.isTLS ? "TLS" : "明文"',
+              'r.latencyMs.map { String(format: "%.1f", $0) } ?? ""',
+              'r.latencyStdDevMs.map { String(format: "%.1f", $0) } ?? ""',
+              'String(format: "%.0f", r.lossPercent)',
+              'r.downloadMBps.map { String(format: "%.2f", $0) } ?? ""',
+              'r.downloadAvgMBps.map { String(format: "%.2f", $0) } ?? ""',
+              'r.peakMBps.map { String(format: "%.2f", $0) } ?? ""',
+              'r.downloadMbps.map { String(format: "%.1f", $0) } ?? ""',
+              'String(format: "%.0f", expectedMbps)',
+              "meets",
+              'r.colo ?? ""',
+              "r.region.rawValue",
+              "r.cityName",
+              'r.asn.map(String.init) ?? ""',
+              "org",
+              "r.originText",
+              'r.sourceLabel ?? ""',
+              'st?.successRateText ?? ""',
+              'st.map { "\\($0.consecutivePasses)" } ?? ""',
+              'st.map { dateShort($0.firstSeen) } ?? ""',
+              'st?.lastSuccess.map { dateShort($0) } ?? ""',
+              'st?.latencyTrend ?? ""',
+          ]
+          new_block = [ind + "var row: [String] = []"]
+          new_block += [ind + "row.append(" + e + ")" for e in elems]
+          new_block.append(ind + 'lines.append(row.joined(separator: ","))')
+          h_lines[a:b + 1] = new_block
+          p3.write_text("\n".join(h_lines))
+          print("patched HistoryStore csvDetailed")
           PY
-      - name: Show HistoryStore context (diagnostic)
-        run: |
-          sed -n '110,200p' CFOptimizer/Services/HistoryStore.swift
       - name: Build .app (unsigned)
         run: |
           set -e
