@@ -14,7 +14,7 @@ workflows:
       - name: Build .app (unsigned)
         script: |
           set -e
-          xcodebuild -project CFOptimizer.xcodeproj -scheme CFOptimizer -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" build
+          xcodebuild -project CFOptimizer.xcodeproj -scheme CFOptimizer -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" build
           ls -R build/Build/Products/Release-iphoneos/
       - name: Pack unsigned IPA
         script: |
