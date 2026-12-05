@@ -15,8 +15,8 @@ jobs:
       - name: Unzip project
         run: |
           set -e
-                    ls -lh cf-optimizer-ios-v1.5.zip
-          unzip -o cf-optimizer-ios-v1.5.zip
+          ls -lh cf-optimizer-ios-v1.6.zip
+          unzip -o cf-optimizer-ios-v1.6.zip
           ls CFOptimizer.xcodeproj
       - name: Build .app (unsigned)
         run: |
