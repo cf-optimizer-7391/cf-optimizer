@@ -15,13 +15,13 @@ jobs:
       - name: Unzip project
         run: |
           set -e
-          ls -lh cf-optimizer-ios-v1.7.zip
-          unzip -o cf-optimizer-ios-v1.7.zip
+          ls -lh cf-optimizer-ios-v1.8.zip
+          unzip -o cf-optimizer-ios-v1.8.zip
           ls CFOptimizer.xcodeproj
       - name: Build .app (unsigned)
         run: |
           set -e
-          xcodebuild -project CFOptimizer.xcodeproj -scheme CFOptimizer -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" build
+          xcodebuild -project CFOptimizer.xcodeproj -scheme CFOptimizer -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" build
           ls -R build/Build/Products/Release-iphoneos/
       - name: Pack unsigned IPA
         run: |
