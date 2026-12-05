@@ -21,7 +21,7 @@ jobs:
       - name: Build .app (unsigned)
         run: |
           set -e
-          xcodebuild -project CFOptimizer.xcodeproj -scheme CFOptimizer -configuration Release -sdk iphoneos -allowProvisioningUpdates CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" | tail -n 200
+          xcodebuild -project CFOptimizer.xcodeproj -scheme CFOptimizer -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= DEVELOPMENT_TEAM=
           ls -R build/Build/Products/Release-iphoneos/
       - name: Pack unsigned IPA
         run: |
@@ -34,7 +34,22 @@ jobs:
           cp -r "$APP" Payload/
           zip -r youxuan-unsigned.ipa Payload
           ls -lh youxuan-unsigned.ipa
-      - uses: actions/upload-artifact@v4
+      - name: Verify IPA contents
+        run: |
+          set -e
+          ls -lh youxuan-unsigned.ipa
+          unzip -l youxuan-unsigned.ipa
+          rm -rf /tmp/verify-ipa && mkdir -p /tmp/verify-ipa
+          unzip -q youxuan-unsigned.ipa -d /tmp/verify-ipa
+          ls /tmp/verify-ipa/Payload/
+          APP=$(find /tmp/verify-ipa/Payload -maxdepth 1 -name "*.app" | head -n 1)
+          echo "APP=$APP"
+          test -n "$APP"
+          plutil -p "$APP/Info.plist" | grep -E "CFBundle(DisplayName|Name|ShortVersionString|Version|Executable|Identifier)"
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: youxuan-unsigned-ipa-intel
+          name: youxuan-unsigned-ipa
           path: youxuan-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
