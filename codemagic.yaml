@@ -1,3 +1,10 @@
+# 优选IP v1.8 — Codemagic 未签名 IPA（TrollStore 安装）
+#
+# 用法：把这个文件放到 GitHub 仓库根目录，同时把 cf-optimizer-ios-v2.0.zip
+# 传到仓库根目录，
+# 然后在 Codemagic 里点 Start new build。
+# 原理：解压 v1.8 源码 zip → 用 mac_mini_m2 自带 Xcode 打未签名 .app
+# → 装进 Payload 文件夹改后缀为 .ipa，TrollStore 可直接安装。
 workflows:
   ios-unsigned-ipa:
     name: iOS unsigned IPA
@@ -5,16 +12,30 @@ workflows:
     environment:
       xcode: latest
     scripts:
-      - name: Unzip v1.9 source
+      - name: Unzip v2.0 source
         script: |
           set -e
-          ls -lh cf-optimizer-ios-v1.9.zip
-          unzip -o cf-optimizer-ios-v1.9.zip
+          ls -lh cf-optimizer-ios-v2.0.zip
+          unzip -o cf-optimizer-ios-v2.0.zip
           ls CFOptimizer.xcodeproj
       - name: Build .app (unsigned)
         script: |
           set -e
-          xcodebuild -project CFOptimizer.xcodeproj -scheme CFOptimizer -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" build
+          # v1.4 修正（v1.8 仍用 -scheme）（2026-12-05 01:38 v1.3 失败教训）：
+          # 新版 xcodebuild 指定 -derivedDataPath 时必须用 -scheme，不能用 -target，
+          # 否则报错 "The flag -scheme, -testProductsPath, or -xctestrun is
+          # required when specifying -derivedDataPath"，exit 64。改成 -scheme CFOptimizer。
+          xcodebuild -project CFOptimizer.xcodeproj \
+            -scheme CFOptimizer \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
           ls -R build/Build/Products/Release-iphoneos/
       - name: Pack unsigned IPA
         script: |
