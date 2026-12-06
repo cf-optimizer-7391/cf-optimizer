@@ -1,28 +1,58 @@
 name: Build IPA for TrollStore (unsigned)
+
+# 优选IP v1.8：不用 Mac 也能出 IPA 的办法。
+# 把 cf-optimizer-ios-v2.0.zip 传到仓库根目录（同时把本文件放到
+# .github/workflows/build-ipa.yml），在 Actions 里点 Run workflow，
+# 几分钟后在 Artifacts 里下载 youxuan-unsigned.ipa，直接用 TrollStore 安装。
+# 原理：GitHub 免费的 macOS runner 自带 Xcode，
+# 用 CODE_SIGNING_ALLOWED=NO 打一个未签名的 .app，
+# 再装进 Payload 文件夹改后缀为 .ipa，巨魔本来就是装未签名包的。
+#
+# v1.4 修正（v1.8 仍用 -scheme）（2026-12-05 01:38 v1.3 失败教训）：
+# 新版 xcodebuild 指定 -derivedDataPath 时必须用 -scheme，不能用 -target，
+# 否则报错 "The flag -scheme, -testProductsPath, or -xctestrun is
+# required when specifying -derivedDataPath"，exit 64。改成 -scheme CFOptimizer。
+# 另外 macos-13 / macos-14 已退役，不要用；用 macos-latest。
+
 on:
   workflow_dispatch:
   push:
     branches: [main]
+
 jobs:
   build:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+
       - name: Select Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
-      - name: Unzip project
+
+      - name: Unzip v2.0 source
         run: |
           set -e
-          ls -lh cf-optimizer-ios-v1.9.zip
-          unzip -o cf-optimizer-ios-v1.9.zip
+          ls -lh cf-optimizer-ios-v2.0.zip
+          unzip -o cf-optimizer-ios-v2.0.zip
           ls CFOptimizer.xcodeproj
+
       - name: Build .app (unsigned)
         run: |
           set -e
-          xcodebuild -project CFOptimizer.xcodeproj -scheme CFOptimizer -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" build
+          xcodebuild -project CFOptimizer.xcodeproj \
+            -scheme CFOptimizer \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
           ls -R build/Build/Products/Release-iphoneos/
+
       - name: Pack unsigned IPA
         run: |
           set -e
@@ -34,10 +64,11 @@ jobs:
           cp -r "$APP" Payload/
           zip -r youxuan-unsigned.ipa Payload
           ls -lh youxuan-unsigned.ipa
-      - name: Upload unsigned IPA artifact
+          unzip -l youxuan-unsigned.ipa | head -20
+
+      - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
           name: youxuan-unsigned-ipa
           path: youxuan-unsigned.ipa
           if-no-files-found: error
-          retention-days: 30
