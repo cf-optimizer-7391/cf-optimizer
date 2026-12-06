@@ -1,0 +1,30 @@
+# One-off scan of Li's 3 Unicom-recommended Cloudflare /24 segments on a free Linux runner.
+# Trigger manually (Actions -> CF IP scan Unicom -> Run workflow). No Mac runner,
+# no paid minutes: ubuntu-latest on a public repo is free.
+# Only uploads scan results as an artifact. After it finishes, download the
+# `cf-scan-unicom-results` artifact (scan_unicom.json + cf-ips-unicom-alive.txt
+# + cf-ips-unicom-alive-annotated.txt) and send the txt to Li.
+name: CF IP scan Unicom
+
+on:
+  workflow_dispatch:
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan 762 Unicom candidate IPs
+        run: python3 cf-scan/scan_unicom.py
+        working-directory: .
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cf-scan-unicom-results
+          path: |
+            scan_unicom.json
+            cf-ips-unicom-alive.txt
+            cf-ips-unicom-alive-annotated.txt
+          if-no-files-found: warn
