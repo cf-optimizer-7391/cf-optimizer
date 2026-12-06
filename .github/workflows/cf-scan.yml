@@ -1,0 +1,29 @@
+# One-off scan of Li's 4 Cloudflare /24 segments on a free Linux runner.
+# Trigger manually (Actions -> CF IP scan -> Run workflow). No Mac runner,
+# no paid minutes: ubuntu-latest on a public repo is free.
+# Deletes nothing in the repo; only uploads the scan results as an artifact.
+# After it finishes, download the `cf-scan-results` artifact (scan_full_github.json
+# + cf-ips-full.txt) and send the txt to Li. Then this workflow can be deleted.
+name: CF IP scan
+
+on:
+  workflow_dispatch:
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan remaining 948 IPs
+        run: python3 cf-scan/scan_github.py
+        working-directory: .
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cf-scan-results
+          path: |
+            scan_full_github.json
+            cf-ips-full.txt
+          if-no-files-found: warn
