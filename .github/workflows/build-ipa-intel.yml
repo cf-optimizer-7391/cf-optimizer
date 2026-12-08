@@ -1,8 +1,8 @@
 name: Build IPA Intel
 
 # 优选IP v1.8：不用 Mac 也能出 IPA 的办法。
-# 把 cf-optimizer-ios-v2.5.zip 传到仓库根目录（同时把本文件放到
-# .github/workflows/build-ipa.yml），在 Actions 里点 Run workflow，
+# 把 cf-optimizer-ios-v2.6.zip 传到仓库根目录（同时把本文件放到
+# .github/workflows/build-ipa-intel.yml），在 Actions 里点 Run workflow，
 # 几分钟后在 Artifacts 里下载 youxuan-unsigned.ipa，直接用 TrollStore 安装。
 # 原理：GitHub 免费的 macOS runner 自带 Xcode，
 # 用 CODE_SIGNING_ALLOWED=NO 打一个未签名的 .app，
@@ -30,11 +30,11 @@ jobs:
         with:
           xcode-version: latest-stable
 
-      - name: Unzip v2.5 source
+      - name: Unzip v2.6 source
         run: |
           set -e
-          ls -lh cf-optimizer-ios-v2.5.zip
-          unzip -o cf-optimizer-ios-v2.5.zip
+          ls -lh cf-optimizer-ios-v2.6.zip
+          unzip -o cf-optimizer-ios-v2.6.zip
           ls CFOptimizer.xcodeproj
 
       - name: Build .app (unsigned)
@@ -64,20 +64,16 @@ jobs:
           cp -r "$APP" Payload/
           zip -r youxuan-unsigned.ipa Payload
           ls -lh youxuan-unsigned.ipa
-          unzip -l youxuan-unsigned.ipa | head -20
 
       - name: Verify IPA contents
         run: |
           set -e
-          ls -lh youxuan-unsigned.ipa
           unzip -l youxuan-unsigned.ipa
-          rm -rf /tmp/verify-ipa && mkdir -p /tmp/verify-ipa
-          unzip -q youxuan-unsigned.ipa -d /tmp/verify-ipa
-          ls /tmp/verify-ipa/Payload/
-          APP=$(find /tmp/verify-ipa/Payload -maxdepth 1 -name "*.app" | head -n 1)
-          echo "APP=$APP"
-          test -n "$APP"
-          plutil -p "$APP/Info.plist" | grep -E "CFBundle(DisplayName|Name|ShortVersionString|Version|Executable|Identifier)"
+          APP_NAME=$(unzip -l youxuan-unsigned.ipa | awk '/Payload\/.*\.app\// {print $4; exit}')
+          echo "APP_NAME=$APP_NAME"
+          test -n "$APP_NAME"
+          unzip -p youxuan-unsigned.ipa "$APP_NAME/Info.plist" > /tmp/Info.plist
+          plutil -p /tmp/Info.plist | grep -E 'CFBundleName|CFBundleShortVersionString|CFBundleVersion|CFBundleExecutable|CFBundleIdentifier|MinimumOSVersion|UIDeviceFamily' || true
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
