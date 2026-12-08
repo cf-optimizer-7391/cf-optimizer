@@ -1,12 +1,12 @@
 name: Build IPA for TrollStore (unsigned)
 
 # 优选IP v1.8：不用 Mac 也能出 IPA 的办法。
-# 把 cf-optimizer-ios-v2.6.zip 传到仓库根目录后（同时把本文件放到
+# 把 cf-optimizer-ios-v2.6.zip 传到仓库根目录（同时把本文件放到
 # .github/workflows/build-ipa.yml），在 Actions 里点 Run workflow，
 # 几分钟后在 Artifacts 里下载 youxuan-unsigned.ipa，直接用 TrollStore 安装。
 # 原理：GitHub 免费的 macOS runner 自带 Xcode，
 # 用 CODE_SIGNING_ALLOWED=NO 打一个未签名的 .app，
-# 再装进 Payload 文件夹改后缀为 .ipa，巨魔本就是装未签名的包的。
+# 再装进 Payload 文件夹改后缀为 .ipa，巨魔本来就是装未签名包的。
 # v1.4 修正（v1.8 仍用 -scheme）（2026-12-05 01:38 v1.3 失败教训）：
 # 新版 xcodebuild 指定 -derivedDataPath 时必须用 -scheme，不能用 -target，
 # 否则报错 "The flag -scheme, -testProductsPath, or -xctestrun is
