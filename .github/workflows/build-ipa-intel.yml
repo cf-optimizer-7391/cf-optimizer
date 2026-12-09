@@ -12,6 +12,7 @@ name: Build IPA Intel
 # 否则报错 "The flag -scheme, -testProductsPath, or -xctestrun is
 # required when specifying -derivedDataPath", exit 64。改成 -scheme CFOptimizer。
 # 另外 macos-13 / macos-14 已退役，不要用；用 macos-latest。
+
 on:
   workflow_dispatch:
   push:
@@ -64,6 +65,7 @@ jobs:
           zip -r youxuan-unsigned.ipa Payload
           ls -lh youxuan-unsigned.ipa
           unzip -l youxuan-unsigned.ipa | head -20
+
       - name: Verify IPA contents
         run: |
           set -e
