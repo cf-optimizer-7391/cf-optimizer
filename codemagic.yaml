@@ -1,6 +1,6 @@
 # 优选IP v1.8 — Codemagic 未签名 IPA（TrollStore 安装）
 #
-# 用法：把这个文件放到 GitHub 仓库根目录，同时把 cf-optimizer-ios-v2.9.7.zip
+# 用法：把这个文件放到 GitHub 仓库根目录，同时把 cf-optimizer-ios-v2.9.8.zip
 # 传到仓库根目录，
 # 然后在 Codemagic 里点 Start new build。
 # 原理：解压 v1.8 源码 zip → 用 mac_mini_m2 自带 Xcode 打未签名 .app
@@ -15,8 +15,8 @@ workflows:
       - name: Unzip v2.9.5 source
         script: |
           set -e
-          ls -lh cf-optimizer-ios-v2.9.7.zip
-          unzip -o cf-optimizer-ios-v2.9.7.zip
+          ls -lh cf-optimizer-ios-v2.9.8.zip
+          unzip -o cf-optimizer-ios-v2.9.8.zip
           ls CFOptimizer.xcodeproj
       - name: Build .app (unsigned)
         script: |
