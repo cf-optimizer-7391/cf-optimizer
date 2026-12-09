@@ -1,7 +1,7 @@
 name: Build IPA Intel
 
 # 优选IP v1.8：不用 Mac 也能出 IPA 的办法。
-# 把 cf-optimizer-ios-v2.9.2.zip 传到仓库根目录（同时把本文件放到
+# 把 cf-optimizer-ios-v2.9.3.zip 传到仓库根目录（同时把本文件放到
 # .github/workflows/build-ipa.yml），在 Actions 里点 Run workflow，
 # 几分钟后在 Artifacts 里下载 youxuan-unsigned.ipa，直接用 TrollStore 安装。
 # 原理：GitHub 免费的 macOS runner 自带 Xcode，
@@ -30,11 +30,11 @@ jobs:
         with:
           xcode-version: latest-stable
 
-      - name: Unzip v2.9.2 source
+      - name: Unzip v2.9.3 source
         run: |
           set -e
-          ls -lh cf-optimizer-ios-v2.9.2.zip
-          unzip -o cf-optimizer-ios-v2.9.2.zip
+          ls -lh cf-optimizer-ios-v2.9.3.zip
+          unzip -o cf-optimizer-ios-v2.9.3.zip
           ls CFOptimizer.xcodeproj
 
       - name: Build .app (unsigned)
@@ -71,13 +71,13 @@ jobs:
           set -e
           ls -lh youxuan-unsigned.ipa
           unzip -l youxuan-unsigned.ipa
-          rm -rf /tmp/verify-ipa && mkdir -p /tmp/verify-ipa
+          rm -rf /tmp/verify-ipa
           unzip -q youxuan-unsigned.ipa -d /tmp/verify-ipa
-          ls /tmp/verify-ipa/Payload/
+          ls /tmp/verify-ipa/Payload
           APP=$(find /tmp/verify-ipa/Payload -maxdepth 1 -name "*.app" | head -n 1)
           echo "APP=$APP"
           test -n "$APP"
-          plutil -p "$APP/Info.plist" | grep -E "CFBundle(DisplayName|Name|ShortVersionString|Version|Executable|Identifier)"
+          plutil -p "$APP/Info.plist" | head -60
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
