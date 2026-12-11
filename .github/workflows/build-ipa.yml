@@ -1,7 +1,7 @@
 name: Build IPA for TrollStore (unsigned)
 
 # 优选IP v1.8：不用 Mac 也能出 IPA 的办法。
-# 把 cf-optimizer-ios-v2.9.13.zip 传到仓库根目录（同时把3文件放到
+# 把 cf-optimizer-ios-v2.9.14.zip 传到仓库根目录（同时把3文件放到
 # .github/workflows/build-ipa.yml），在 Actions 里点 Run workflow，
 # 几分钟后在 Artifacts 里下载 youxuan-unsigned.ipa，直接用 TrollStore 安装。
 # 原理：GitHub 免费的 macOS runner 自带 Xcode，
@@ -32,8 +32,8 @@ jobs:
       - name: Unzip v2.9.5 source
         run: |
           set -e
-          ls -lh cf-optimizer-ios-v2.9.13.zip
-          unzip -o cf-optimizer-ios-v2.9.13.zip
+          ls -lh cf-optimizer-ios-v2.9.14.zip
+          unzip -o cf-optimizer-ios-v2.9.14.zip
           ls CFOptimizer.xcodeproj
 
       - name: Build .app (unsigned)
