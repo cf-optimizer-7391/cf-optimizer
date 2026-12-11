@@ -21,6 +21,7 @@ on:
 jobs:
   build:
     runs-on: macos-15-intel
+
     steps:
       - uses: actions/checkout@v4
 
@@ -84,4 +85,3 @@ jobs:
           name: youxuan-unsigned.ipa
           path: youxuan-unsigned.ipa
           if-no-files-found: error
-          retention-days: 30
