@@ -67,7 +67,7 @@ jobs:
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: youxuan-unsigned
+          name: youxuan-unsigned-ipa
           path: youxuan-unsigned.ipa
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7
