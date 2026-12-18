@@ -16,7 +16,7 @@ workflows:
         script: |
           set -e
           ls -lh cf-optimizer-ios-v2.9.56.47.zip
-          unzip -o cf-optimizer-ios-v2.9.56.47.zip
+          unzip -o cf-optimizer-ios-v2.9.56.47.zip && chmod u+rwx CFOptimizer CFOptimizer.xcodeproj && chmod -R u+rwX CFOptimizer CFOptimizer.xcodeproj
           ls CFOptimizer.xcodeproj
       - name: Build .app (unsigned)
         script: |
